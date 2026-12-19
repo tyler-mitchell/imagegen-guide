@@ -2,6 +2,12 @@
 
 Define an image atlas once. Produce its SVG guide, prompt, crop geometry, and image catalogue without a UI or image-generation provider.
 
+Install the [agent skill](https://github.com/tyler-mitchell/imagegen-guide/tree/main/skills/imagegen-guide) separately to give an agent the atlas workflow and example configurations.
+
+```sh
+npx skills add tyler-mitchell/imagegen-guide --skill imagegen-guide
+```
+
 ```ts
 import { readFile } from "node:fs/promises";
 import { createAtlas, cropImages, createGif } from "imagegen-guide";
@@ -34,6 +40,8 @@ The GIF uses all leaf images in layout order at 100 ms per frame. Optional detec
 
 Pass `frames` to change GIF order or timing. The [run-cycle example](https://github.com/tyler-mitchell/imagegen-guide#animate-named-frames) shows both forms. The [six-region guide](https://github.com/tyler-mitchell/imagegen-guide/blob/main/packages/imagegen-guide/examples/configs/adventurer-animations.json) shows labels, dimension lines, and wider regions for sword poses.
 
-The installed package also provides the `imagegen-guide` command. Run `imagegen-guide guide --example mixed --out atlas-job`, then `imagegen-guide crop --layout atlas-job/mixed-light.layout.json --source generated.png --out atlas-job/crops`. `imagegen-guide gif` uses the same layout and source.
+Run `imagegen-guide guide --out atlas-job` for a gapless six-icon grid. Give its guide PNG and prompt to your image generator. Then run `imagegen-guide crop --layout atlas-job/atlas-light.layout.json --source generated.png --out atlas-job/crops`. `imagegen-guide gif` uses the same layout and source.
+
+Use `--example hands` for twelve poses, `--example mouths` for six wide stickers or `--example mixed` for labeled regions. Add `--preset dark` for a dark guide. With your own config, set `layout: "grid"` and `grid.columns` to fill a regular sheet without manual spacing.
 
 MIT licensed.

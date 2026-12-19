@@ -122,12 +122,14 @@ export async function createAtlas<const C extends Config>({
   const height = Math.round(
     "height" in config.canvas ? config.canvas.height : width / ratio(config.canvas.aspectRatio),
   );
+  const gridLayoutEnabled = config.layout === "grid";
   const preset = presets[config.appearance?.preset ?? "light"];
+  const lightGrid = gridLayoutEnabled && preset === presets.light;
   const output = defu(config.output, {
     background: config.appearance?.background ?? preset.background,
     transparentCrops: false,
   });
-  const insets = paddingInsets(config.canvas.padding ?? 32);
+  const insets = paddingInsets(config.canvas.padding ?? (gridLayoutEnabled ? 0 : 32));
   const resolve = (grid: Grid, ancestors: string[] = []): ResolvedGrid => {
     const columns =
       typeof grid.grid.columns === "number" ? grid.grid.columns : grid.grid.columns.length;
@@ -150,9 +152,9 @@ export async function createAtlas<const C extends Config>({
           column = grid.columns?.[columnIndex];
         const resolved = defu(cell, column, row, grid.defaults);
         const image = defu(resolved.image, config.appearance?.image, {
-          fill: preset.fill,
-          stroke: preset.stroke,
-          strokeWidth: 1,
+          fill: lightGrid ? "#ffffff" : preset.fill,
+          stroke: lightGrid ? "#485565" : preset.stroke,
+          strokeWidth: gridLayoutEnabled ? 2 : 1,
           radius: 0,
           dimensionLineColor: "#6AB0DE",
         });
@@ -201,12 +203,44 @@ export async function createAtlas<const C extends Config>({
       }),
     };
   };
-  const root = resolve({ ...config, grid: defu(config.grid, { padding: 0 }) });
+  const root = resolve({
+    ...config,
+    grid: defu(config.grid, { padding: 0, gap: gridLayoutEnabled ? 0 : 24 }),
+  });
   const all = (grid: ResolvedGrid): ResolvedCell[] =>
     grid.cells.flatMap((cell) => [cell, ...(cell.children ? all(cell.children) : [])]);
   const cells = all(root);
   const fonts = [...(suppliedFonts ?? [])];
   const labels = cells.flatMap((cell) => (cell.label ? [cell.label] : []));
+  const available = {
+    width: width - insets.left - insets.right,
+    height: height - insets.top - insets.bottom,
+  };
+  const { columns, rows } = config.grid;
+  const rowCount = rows ?? Math.max(...root.cells.map((cell) => cell.row + 1));
+  // A regular sheet fixes the outer tile ratio. Fitting the same ratio again
+  // inside the border would open a channel between adjacent frames.
+  const gap = gaps(root.source);
+  const sheet =
+    gridLayoutEnabled &&
+    typeof columns === "number" &&
+    typeof rowCount === "number" &&
+    !gap.row &&
+    !gap.column &&
+    Object.values(root.padding).every((value) => value === 0) &&
+    cells.every(
+      (cell) =>
+        !cell.children &&
+        !cell.label &&
+        !cell.width &&
+        !cell.height &&
+        (cell.columnSpan ?? 1) === 1 &&
+        (cell.rowSpan ?? 1) === 1 &&
+        (!cell.aspectRatio ||
+          Math.round((available.width * rowCount) / columns / ratio(cell.aspectRatio)) ===
+            available.height),
+    );
+  const rowTracks = sheet ? rowCount : config.grid.rows;
   const faces = new Map<
     string,
     {
@@ -240,7 +274,7 @@ export async function createAtlas<const C extends Config>({
     scale = 1,
     pointScaleFactor = 0,
   ) => {
-    const tree = (grid: ResolvedGrid): object => ({
+    const tree = (grid: ResolvedGrid, rows = grid.source.grid.rows): object => ({
       type: "div",
       props: {
         style: {
@@ -251,9 +285,8 @@ export async function createAtlas<const C extends Config>({
             ? { flexWrap: "wrap", alignItems: "flex-start" }
             : {
                 gridTemplateColumns: tracks(grid.source.grid.columns, scale),
-                gridTemplateRows: grid.source.grid.rows
-                  ? tracks(grid.source.grid.rows, scale)
-                  : undefined,
+                ...(sheet ? { height: "100%" } : {}),
+                gridTemplateRows: rows ? tracks(rows, scale) : undefined,
               }),
           rowGap: gaps(grid.source).row,
           columnGap: gaps(grid.source).column,
@@ -354,7 +387,7 @@ export async function createAtlas<const C extends Config>({
                 flexDirection: "column",
                 minWidth: 0,
                 flexShrink: 0,
-                ...(size
+                ...(size && !sheet
                   ? { width: size.width + cell.inset * 2 }
                   : {
                       gridRow: `${cell.row + 1} / span ${cell.rowSpan ?? 1}`,
@@ -406,9 +439,9 @@ export async function createAtlas<const C extends Config>({
                 boxSizing: "border-box",
                 ...paddingStyle(root.padding),
                 width: extent?.width ?? width - insets.left - insets.right,
-                ...(extent ? { height: extent.height } : {}),
+                height: sheet ? available.height : extent?.height,
               },
-              children: tree(root),
+              children: tree(root, rowTracks),
             },
           },
         },
@@ -426,9 +459,16 @@ export async function createAtlas<const C extends Config>({
     );
   };
   // Native grid tracks establish preferred widths, including nested grids.
-  await render(new Map());
+  await render(new Map(), undefined, undefined, 1, sheet ? 1 : 0);
   const initial = new Map(
     cells.map((cell) => {
+      if (sheet) {
+        const tile = bounds(detected.get(`cell:${cell.id}`)!);
+        const width = tile.width - cell.inset * 2;
+        const height = tile.height - cell.inset * 2;
+        if (width < 1 || height < 1) throw new RangeError(`No image space in ${cell.id}.`);
+        return [cell.id, { width, height }] as const;
+      }
       const preferred = detected.get(`frame:${cell.id}`)!.width - cell.inset * 2;
       const imageWidth =
         cell.width ??
@@ -442,11 +482,8 @@ export async function createAtlas<const C extends Config>({
       ] as const;
     }),
   );
-  const available = {
-    width: width - insets.left - insets.right,
-    height: height - insets.top - insets.bottom,
-  };
   const pack = async (scale: number) => {
+    if (sheet) return { fitted: initial, positions: undefined, extent: available, fits: true };
     // Reflow native tracks so nested gaps stay fixed as image widths change.
     await render(new Map(), undefined, { ...available, width: available.width * scale }, scale);
     const fitted = new Map(
@@ -603,7 +640,7 @@ export async function createAtlas<const C extends Config>({
     return { fitted, positions, extent, fits };
   };
   // Search only image scale. Native layout owns all rectangle placement.
-  const automatic = cells.filter((cell) => !cell.width && !cell.height);
+  const automatic = sheet ? [] : cells.filter((cell) => !cell.width && !cell.height);
   let best = await pack(1);
   let lower = best.fits ? 1 : 0;
   let upper = Math.min(

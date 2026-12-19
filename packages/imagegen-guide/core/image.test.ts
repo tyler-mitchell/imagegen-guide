@@ -2,6 +2,48 @@ import sharp from "sharp";
 import { expect, expectTypeOf, test } from "vite-plus/test";
 import { createAtlas, createCatalogue, createGif, cropImages } from "./index.ts";
 
+test("a regular grid shares each edge and excludes the stroke from the crop", async () => {
+  const atlas = await createAtlas({
+    config: {
+      id: "mouths",
+      layout: "grid",
+      canvas: { width: 1536, height: 768 },
+      grid: { columns: 3, gap: 0 },
+      defaults: { aspectRatio: "4:3" },
+      appearance: { image: { strokeWidth: 3, stroke: "#000000", fill: "#ffffff" } },
+      cells: ["a", "b", "c", "d", "e", "f"].map((id) => ({ id })),
+    },
+  });
+  for (const { row, column, cell, image } of atlas.layout.cells) {
+    expect(cell).toEqual({ x: column * 512, y: row * 384, width: 512, height: 384 });
+    expect(image).toEqual({ x: cell.x + 3, y: cell.y + 3, width: 506, height: 378 });
+  }
+  const divider = await sharp(Buffer.from(atlas.schematic))
+    .extract({ left: 509, top: 0, width: 6, height: 768 })
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  expect(divider.every((channel) => channel === 0)).toBe(true);
+});
+
+test("grid defaults share rounded edges on an uneven canvas", async () => {
+  const { layout } = await createAtlas({
+    config: {
+      id: "wide",
+      layout: "grid",
+      canvas: { width: 1000, height: 401 },
+      grid: { columns: 3 },
+      appearance: { image: { strokeWidth: 0 } },
+      cells: [{ id: "left" }, { id: "center" }, { id: "right" }],
+    },
+  });
+  expect(layout.cells.map(({ image }) => image)).toEqual([
+    { x: 0, y: 0, width: 333, height: 401 },
+    { x: 333, y: 0, width: 334, height: 401 },
+    { x: 667, y: 0, width: 333, height: 401 },
+  ]);
+});
+
 const sample = async () => {
   const colors = ["#ff0000", "#00ff00", "#0000ff"] as const;
   const atlas = await createAtlas({

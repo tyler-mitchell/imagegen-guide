@@ -14,6 +14,42 @@ Headless image layout for generation workflows.
 
 This guide comes from [mixed.json](packages/imagegen-guide/examples/configs/mixed.json). Each outlined image region has a stable ID and a crop rectangle. Labels sit outside leaf crops.
 
+## Install the agent skill
+
+Run this command in the project where you want your agent to make image sheets.
+
+```sh
+npx skills add tyler-mitchell/imagegen-guide --skill imagegen-guide
+```
+
+The [skill](skills/imagegen-guide/SKILL.md) includes ready-to-use layouts for [icons](skills/imagegen-guide/examples/icon-atlas.json), [hand poses](skills/imagegen-guide/examples/hands.json) and [mouth stickers](skills/imagegen-guide/examples/mouths.json). It starts with a full grid of adjoining cells. Labels are optional. Install the [package CLI](#see-the-output) separately for guide creation and cropping.
+
+Try this request with an image generator available to your agent.
+
+> Use imagegen-guide to make six matching toolbar icons. Use the icon example, inspect the guide, generate one sheet and give me the six named transparent PNGs.
+
+## Choose a guide
+
+```sh
+vp exec imagegen-guide guide --out job
+vp exec imagegen-guide guide --example hands --preset dark --out job
+vp exec imagegen-guide guide --example mouths --out job
+```
+
+The default `atlas` has six square icons. `hands` has twelve square poses. `mouths` has six wide stickers. Use `--example mixed` for the previous labeled layout. `--preset light` and `--preset dark` select the appearance. To change the subjects, edit a copy of the returned config and pass it to `guide --config`.
+
+For a custom sheet, specify the canvas and the number of columns. The grid fills the sheet and puts the outline inside each tile.
+
+```json
+{
+  "id": "weather",
+  "layout": "grid",
+  "canvas": { "width": 1024, "height": 1024 },
+  "grid": { "columns": 2 },
+  "cells": [{ "id": "sun" }, { "id": "rain" }, { "id": "cloud" }, { "id": "snow" }]
+}
+```
+
 ## From layout to images
 
 ```ts

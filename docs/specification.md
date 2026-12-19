@@ -74,6 +74,15 @@ it on those tracks. The schematic and crop bounds retain the resolved positions.
 Omit row and column indices to use native grid placement in array order, including
 row and column spans. Explicit indices override the resulting logical coordinates.
 Padding and gaps can use uniform values or individual sides and axes.
+For `layout: "grid"`, the canvas padding and root gap default to zero. The default
+outline is 2 px. The light grid uses white cells and a `#485565` outline.
+An unlabeled grid of automatic leaf cells with numeric column and row counts
+uses the full available rectangle. The grid infers the row count when omitted.
+Each cell occupies one track in each direction. Adjacent cells share rounded
+pixel edges. The crop excludes the outline. An aspect ratio that matches the tile
+applies to the outer tile. Use explicit content dimensions for exact inner sizes.
+Custom tracks, gaps, padding inside the grid, labels, groups, spans and conflicting
+ratios use the measured layout. Masonry keeps its 32 px canvas padding and 24 px gap.
 `align` and `verticalAlign` position the packed group through native Flexbox alignment.
 Labels can wrap to a configured line count. Set `fontFamily`, `fontWeight`, and
 `fontStyle` to use a Google Font. The core loads the requested face and text.

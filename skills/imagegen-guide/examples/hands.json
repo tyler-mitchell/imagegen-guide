@@ -1,0 +1,22 @@
+{
+  "id": "hands",
+  "layout": "grid",
+  "canvas": { "width": 1536, "aspectRatio": "4:3" },
+  "grid": { "columns": 4 },
+  "prompt": "Exactly four columns and three rows of square cells in reading order. Replace all guide lines with pure white. One glossy tan molded action figure hand per cell, matching the supplied casting. Keep the circular wrist cuff visible at top center in every pose, even when the thumb or index points sideways. Use the same scale, side and lighting throughout. Keep a small clear space inside each cell around every silhouette. No props, captions, arms or cast shadows.",
+  "output": { "background": "#ffffff", "transparentCrops": false },
+  "cells": [
+    { "id": "cupped", "prompt": "Default C grip with a clear opening between the thumb and fingers." },
+    { "id": "relaxed", "prompt": "Loose curl with relaxed fingers." },
+    { "id": "fist", "prompt": "Closed fist with thumb outside the fingers." },
+    { "id": "flat", "prompt": "Flat hand with fingers together." },
+    { "id": "spread", "prompt": "Open palm with all five digits spread." },
+    { "id": "point", "prompt": "Index pointing down, other fingers folded." },
+    { "id": "pinch", "prompt": "Thumb and index pinching, other fingers curled." },
+    { "id": "finger-gun", "prompt": "Index extended sideways with thumb raised." },
+    { "id": "thumb", "prompt": "Fist with only the thumb extended." },
+    { "id": "peace", "prompt": "Index and middle fingers extended in a V." },
+    { "id": "ok", "prompt": "Thumb and index form a ring, three other fingers extended." },
+    { "id": "claw", "prompt": "Wide claw grasp with bent fingers." }
+  ]
+}

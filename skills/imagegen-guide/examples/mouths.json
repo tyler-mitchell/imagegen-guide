@@ -1,0 +1,16 @@
+{
+  "id": "mouths",
+  "layout": "grid",
+  "canvas": { "width": 1536, "height": 768 },
+  "grid": { "columns": 3 },
+  "output": { "background": "transparent", "transparentCrops": true },
+  "prompt": "Six flat die-cut cartoon mouth stickers for a stop-motion toy, three columns and two rows, in reading order. Use one heavy black outline, warm white teeth, black interior and coral tongue where visible. Each is a mouth alone, centered at the same height. Keep each shape whole with clear space inside its own rectangle. All blank pixels must be transparent. No skin, faces, text, shadows, frames or dividing lines.",
+  "cells": [
+    { "id": "grin", "prompt": "Broad curved white closed toothy grin." },
+    { "id": "smirk", "prompt": "An asymmetric closed crooked smile, right corner raised." },
+    { "id": "laugh", "prompt": "Open laughing mouth, upper teeth and tongue." },
+    { "id": "gasp", "prompt": "Small vertical black O of surprise." },
+    { "id": "clench", "prompt": "Gritted upper and lower teeth, corners down." },
+    { "id": "shout", "prompt": "Wide angry open shout with upper teeth and a low tongue." }
+  ]
+}

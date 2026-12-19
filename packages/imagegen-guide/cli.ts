@@ -21,6 +21,9 @@ import {
   detectRegions,
   overlayImage,
 } from "./core/index.ts";
+import atlas from "../../skills/imagegen-guide/examples/icon-atlas.json" with { type: "json" };
+import hands from "../../skills/imagegen-guide/examples/hands.json" with { type: "json" };
+import mouths from "../../skills/imagegen-guide/examples/mouths.json" with { type: "json" };
 import mixed from "./examples/configs/mixed.json" with { type: "json" };
 import icons from "./examples/configs/icons.json" with { type: "json" };
 import variants from "./examples/configs/variants.json" with { type: "json" };
@@ -202,7 +205,7 @@ const example = program({
         config: { type: "string | undefined", cli: "--config" },
         maxImages: { type: "string.integer.parse | undefined", cli: "--max-images" },
         example: {
-          type: "'mixed' | 'icons' | 'variants' | 'wide' | 'portrait' | 'labels' | 'nested' | 'deep' | 'adventurer-animations' | 'character-texture' = 'mixed'",
+          type: "'atlas' | 'hands' | 'mouths' | 'mixed' | 'icons' | 'variants' | 'wide' | 'portrait' | 'labels' | 'nested' | 'deep' | 'adventurer-animations' | 'character-texture' = 'atlas'",
           cli: "--example",
         },
       },
@@ -211,6 +214,9 @@ const example = program({
           configFile
             ? JSON.parse(await readFile(configFile, "utf8"))
             : {
+                atlas,
+                hands,
+                mouths,
                 mixed,
                 icons,
                 variants,
