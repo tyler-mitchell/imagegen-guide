@@ -18,6 +18,19 @@ load Sharp only when called.
 
 ## Configuration
 
+`resolveGuide` expands a short grid into `Config`. `grid: "4x3"` means four
+columns and three rows. When both dimensions are absent, use the largest whole
+square tile that fits the longest side in 1536 pixels. One supplied dimension
+sets the scale. Two set the exact canvas. Omit `cells` for one-based `cell-1`
+IDs or supply one unique name or cell record per position in reading order.
+
+`compilePrompt` compiles trusted Markdown source. The optional `image-guide`
+field accepts a short grid or a full config. `references` selects image input
+names in order. The renderer validates the inputs and applies defaults once.
+The attachment legend counts a schematic only when one exists. The CLI resolves
+file paths against the values file and emits a request per page. Consumers of
+the headless API resolve their own strings. Neither path invokes a generator.
+
 This example shows the configuration shape. All lengths are pixels.
 
 ```ts
@@ -74,6 +87,15 @@ it on those tracks. The schematic and crop bounds retain the resolved positions.
 Omit row and column indices to use native grid placement in array order, including
 row and column spans. Explicit indices override the resulting logical coordinates.
 Padding and gaps can use uniform values or individual sides and axes.
+For `layout: "grid"`, the canvas padding and root gap default to zero. The default
+outline is 2 px. The light grid uses white cells and a `#485565` outline.
+An unlabeled grid of automatic leaf cells with numeric column and row counts
+uses the full available rectangle. The grid infers the row count when omitted.
+Each cell occupies one track in each direction. Adjacent cells share rounded
+pixel edges. The crop excludes the outline. An aspect ratio that matches the tile
+applies to the outer tile. Use explicit content dimensions for exact inner sizes.
+Custom tracks, gaps, padding inside the grid, labels, groups, spans and conflicting
+ratios use the measured layout. Masonry keeps its 32 px canvas padding and 24 px gap.
 `align` and `verticalAlign` position the packed group through native Flexbox alignment.
 Labels can wrap to a configured line count. Set `fontFamily`, `fontWeight`, and
 `fontStyle` to use a Google Font. The core loads the requested face and text.

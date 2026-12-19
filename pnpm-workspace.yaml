@@ -3,6 +3,7 @@ packages:
 
 catalogMode: prefer
 catalog:
+  markdown-template: ^1.0.0
   "@techstark/opencv-js": 5.0.0-release.1
   "@thi.ng/layout": ^4.1.21
   "@types/node": ^24
@@ -16,6 +17,8 @@ catalog:
   vite-plus: 0.2.9
 
 overrides:
+  # The published compiler already bundles its parser.
+  "markdown-template@1.0.0>monogram": "-"
   vite: "catalog:"
   "@effect/platform-node-shared": 4.0.0-rc.112
 allowBuilds:
