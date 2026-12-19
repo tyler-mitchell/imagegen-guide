@@ -4,6 +4,8 @@ import { defu } from "defu";
 import { loadGoogleFont } from "./google-fonts.ts";
 import {
   schema,
+  resolveGuide,
+  type Guide,
   type Config,
   type Layout,
   type Rectangle,
@@ -105,7 +107,7 @@ const dimensionLines = ({
 /** Render a schematic and resolve crop geometry for cells and nested groups.
  * @throws {RangeError} When the configured content cannot fit the canvas.
  */
-export async function createAtlas<const C extends Config>({
+export async function createAtlas<const C extends Guide>({
   config: input,
   fonts: suppliedFonts,
   ...options
@@ -113,7 +115,7 @@ export async function createAtlas<const C extends Config>({
   SatoriOptions,
   "width" | "height" | "fonts" | "onNodeDetected" | "pointScaleFactor"
 >): Promise<Atlas<ImageId<C>>> {
-  const config = schema.Config.assert(input);
+  const config = resolveGuide(input);
   const width = Math.round(
     "width" in config.canvas
       ? config.canvas.width

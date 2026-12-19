@@ -28,6 +28,74 @@ Try this request with an image generator available to your agent.
 
 > Use imagegen-guide to make six matching toolbar icons. Use the icon example, inspect the guide, generate one sheet and give me the six named transparent PNGs.
 
+## Start with a grid or a reusable prompt
+
+```sh
+vp exec imagegen-guide --grid 4x4
+vp exec imagegen-guide guide --template hands --values cast.json --out job
+```
+
+The first command produces sixteen square cells. Each run without `--out` creates a new temporary directory. Read its absolute path from `directory` in the JSON result. Use `--out job` for files you want to keep. For `compare`, `--out` specifies the report file.
+
+The second command uses the [hand template](packages/imagegen-guide/templates/hands.md). Put the following inputs in `cast.json` with paths relative to that file.
+
+```json
+{
+  "figure": "photos/figure.png",
+  "sculpt": "photos/hand.png",
+  "side": "left",
+  "finish": "satin vinyl"
+}
+```
+
+Open `job/hands-light.request.json`. Send its `prompt` and all `images` to your image generator in the given order. The first attachment is the layout guide. The figure and sculpt follow it. The CLI reads the images and records absolute paths. It does not copy or upload them. Run the command again with different input values to reuse the same direction.
+
+| `--template` | Image inputs in order | Other required inputs | Optional inputs |
+| --- | --- | --- | --- |
+| [hands](packages/imagegen-guide/templates/hands.md) | `figure`, `sculpt` | — | `side`, `finish` |
+| [expressions](packages/imagegen-guide/templates/expressions.md) | `head`, `artwork` | `disposition` | — |
+| [footwear](packages/imagegen-guide/templates/footwear.md) | `foot`, `collection` | — | `side`, `palette` |
+| [retail](packages/imagegen-guide/templates/retail.md) | `branding`, `packageShape` | `brand`, `product` | `year` |
+| [product](packages/imagegen-guide/templates/product.md) | `shape`, `finish` | `subject` | `view`, `preserve` |
+
+### Write your own template
+
+Save this as `views.md`. Use `guide --template views.md --values cast.json --out job`. Only run trusted templates. Markdown expressions can execute JavaScript. Input values stay data.
+
+```md
+---
+image-guide:
+  id: views
+  grid: 2x2
+  cells: [front, side, rear, underside]
+references: [figure, sculpt]
+schema:
+  Input:
+    figure: string
+    sculpt: string
+    finish: string
+input: Input
+---
+
+Match the figure proportions and the sculpt detail. Apply {{ finish }}.
+Show the same part from the front, side, rear and underside in reading order.
+Use the same magnification and lighting in all four views.
+```
+
+Omit `image-guide` to create a single prompt and `request.json` without a schematic. Omit `references` when no images are needed. Frontmatter is static. The body can use typed values, defaults, loops and conditions. Reference names select top-level inputs. Describe their roles in prose instead of printing their paths.
+
+```ts
+import { compilePrompt, createAtlas } from "imagegen-guide";
+
+const render = await compilePrompt(markdown);
+const job = render(values);
+const guide = job.config && (await createAtlas({ config: job.config }));
+const prompt = guide?.prompt ?? job.prompt;
+// If present, attach guide.schematic first. Then attach job.references in order.
+```
+
+The API accepts reference strings such as asset IDs. The host resolves them. The CLI expects image files. Both use the same template compiler.
+
 ## Choose a guide
 
 ```sh

@@ -1,5 +1,7 @@
 # imagegen-guide
 
+Run `imagegen-guide --grid 4x4` for a temporary sheet. Read `directory` in the result for its absolute path. Supply `--out` to keep your files in a chosen location.
+
 Define an image atlas once. Produce its SVG guide, prompt, crop geometry, and image catalogue without a UI or image-generation provider.
 
 Install the [agent skill](https://github.com/tyler-mitchell/imagegen-guide/tree/main/skills/imagegen-guide) separately to give an agent the atlas workflow and example configurations.
@@ -7,6 +9,10 @@ Install the [agent skill](https://github.com/tyler-mitchell/imagegen-guide/tree/
 ```sh
 npx skills add tyler-mitchell/imagegen-guide --skill imagegen-guide
 ```
+
+For a quick sheet, run `imagegen-guide guide --grid 4x4 --out job`. For a [reusable image prompt](https://github.com/tyler-mitchell/imagegen-guide#start-with-a-grid-or-a-reusable-prompt), run `imagegen-guide guide --template hands --values cast.json --out job`. The file `cast.json` can contain `{"figure":"figure.png","sculpt":"hand.png"}`. Send the prompt and ordered images in the returned request file to the generator.
+
+The package includes `hands`, `expressions`, `footwear`, `retail` and `product`. Pass a trusted Markdown path to `--template` for your own design. Use `image-guide` in frontmatter for a sheet. Omit it for a standalone image. Only compile trusted templates because expressions can execute JavaScript.
 
 ```ts
 import { readFile } from "node:fs/promises";

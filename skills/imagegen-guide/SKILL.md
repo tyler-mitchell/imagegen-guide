@@ -7,7 +7,24 @@ description: Use imagegen-guide before generating a sprite sheet, image atlas, i
 
 Use `imagegen-guide` to plan the sheet and extract the images. Give its **guide PNG and prompt together** to the image generator. Keep the layout JSON for the crop step. A text request for an evenly spaced grid alone loses the connection between each named item and its crop.
 
-For one independent picture, use the image generator directly. For an existing sheet, keep the original pixels and go to [Existing sheets and repairs](#existing-sheets-and-repairs).
+## Pick the shortest route
+
+For a scratch sheet run `pnpm exec imagegen-guide --grid 4x4`. Use the returned `directory` and file paths. Each invocation without `--out` uses a new temporary directory. Use `--out` for persistent assets.
+
+| Need | Run after `pnpm exec imagegen-guide guide` |
+| --- | --- |
+| Empty regular sheet | `--grid 4x4 --out job` |
+| Named cells | `--config job/sheet.json --out job` with `{"grid":"2x2","cells":["front","side","rear","base"]}` |
+| Same art direction, new subjects | `--template hands --values cast.json --out job` |
+| Custom prompt | `--template ./views.md --values cast.json --out job` |
+
+Use `--example` for layout examples and `--template` for typed prompts. With a template, use the **returned request JSON**. Send its prompt once and attach each `images[].path` in the exact order given. Do not attach the guide twice. The CLI prepares the request. The generator makes the art.
+
+Use `hands` with `figure` and `sculpt`, `expressions` with `head`, `artwork` and `disposition`, `footwear` with `foot` and `collection`, or `retail` with `branding`, `packageShape`, `brand` and `product`. For a single product shot use `product` with `shape`, `finish` and `subject`. The first two fields of each are image paths relative to the values file. For example, `{"figure":"figure.png","sculpt":"hand.png","side":"left"}` selects the left hand.
+
+For a new reusable prompt, start from a [bundled template](https://github.com/tyler-mitchell/imagegen-guide/tree/main/packages/imagegen-guide/templates). Keep geometry under `image-guide` in Markdown frontmatter, list the image input names in `references`, and put the creative direction in the body. Omit `image-guide` for an independent picture. Only run trusted templates. Expressions can execute JavaScript.
+
+For an existing sheet, keep the original pixels and go to [Existing sheets and repairs](#existing-sheets-and-repairs).
 
 ## Start with the output
 

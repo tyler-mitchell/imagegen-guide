@@ -18,6 +18,19 @@ load Sharp only when called.
 
 ## Configuration
 
+`resolveGuide` expands a short grid into `Config`. `grid: "4x3"` means four
+columns and three rows. When both dimensions are absent, use the largest whole
+square tile that fits the longest side in 1536 pixels. One supplied dimension
+sets the scale. Two set the exact canvas. Omit `cells` for one-based `cell-1`
+IDs or supply one unique name or cell record per position in reading order.
+
+`compilePrompt` compiles trusted Markdown source. The optional `image-guide`
+field accepts a short grid or a full config. `references` selects image input
+names in order. The renderer validates the inputs and applies defaults once.
+The attachment legend counts a schematic only when one exists. The CLI resolves
+file paths against the values file and emits a request per page. Consumers of
+the headless API resolve their own strings. Neither path invokes a generator.
+
 This example shows the configuration shape. All lengths are pixels.
 
 ```ts

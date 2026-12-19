@@ -13,6 +13,7 @@
   },
   "files": [
     "dist",
+    "templates",
     "README.md",
     "LICENSE"
   ],
@@ -53,6 +54,7 @@
     "@arethetypeswrong/core": "^0.18.1",
     "@types/css-tree": "^3.2.0",
     "@types/node": "catalog:",
+    "markdown-template": "catalog:",
     "publint": "^0.3.8",
     "typescript": "catalog:",
     "vite": "catalog:",

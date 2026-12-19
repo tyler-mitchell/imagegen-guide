@@ -1,4 +1,5 @@
-export { schema } from "./schema.ts";
+export { schema, resolveGuide, type Guide } from "./schema.ts";
+export { compilePrompt } from "./prompt.ts";
 export type {
   Config,
   Layout,

@@ -1,4 +1,12 @@
-import { createAtlas, cropImages } from "imagegen-guide";
+import { readFile } from "node:fs/promises";
+import { compilePrompt, createAtlas, cropImages } from "imagegen-guide";
+
+const source = new URL("templates/hands.md", import.meta.resolve("imagegen-guide/package.json"));
+const render = await compilePrompt(await readFile(source, "utf8"));
+const job = render({ figure: "figure.png", sculpt: "hand.png" });
+if (job.references.length !== 2 || (await createAtlas({ config: job.config })).imageIds.length !== 12) {
+  throw new Error("The installed hand template did not resolve both references and twelve cells.");
+}
 
 const atlas = await createAtlas({
   config: {
